@@ -6,6 +6,9 @@ dist/
 
 # Test and coverage output
 coverage/
+test-results/
+playwright-report/
+playwright-live-report/
 
 # Local environment files
 .env

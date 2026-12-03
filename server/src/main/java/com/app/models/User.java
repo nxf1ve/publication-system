@@ -16,4 +16,10 @@ public class User {
     @Column(nullable = false, unique = true) private String username;
     @Column(nullable = false) private String password;
     @Column(nullable = false) private String role = "USER";
+    private String fullName;
+    private String department;
+    private Integer age;
+    private String avatarFileName;
+    private String avatarStoredFileName;
+    @Column(nullable = false, columnDefinition = "boolean default true") private boolean enabled = true;
 }
