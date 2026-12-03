@@ -13,6 +13,7 @@ playwright-report/
 test-results/
 target/
 *.log
+uploads/
 
 # Word reports are stored in ../publication-system-reports/
 *.docx

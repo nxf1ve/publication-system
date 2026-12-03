@@ -31,6 +31,7 @@ export default defineConfig({
       DB_USERNAME: process.env.TEST_DB_USERNAME || 'postgres',
       DB_PASSWORD: process.env.TEST_DB_PASSWORD || 'postgres',
       SPRING_JPA_HIBERNATE_DDL_AUTO: 'create-drop',
+      SPRING_FLYWAY_ENABLED: 'false',
       ADMIN_USERNAME: '',
       ADMIN_PASSWORD: '',
     },

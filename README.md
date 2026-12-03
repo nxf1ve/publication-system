@@ -1,45 +1,37 @@
 # Publication System
 
-Текущий запуск с PostgreSQL и серверным API: [docs/postgres.md](docs/postgres.md).
-Каталог теперь требует входа и хранит публикации на сервере. Описание прототипа ниже относится к предыдущему этапу.
+Веб-приложение для учёта и управления публикациями сотрудников.
 
-Инструкция по тестированию и отчётам лабораторной №7: [docs/testing.md](docs/testing.md).
+Запуск с PostgreSQL и API: [docs/postgres.md](docs/postgres.md).
+Тестирование: [docs/testing.md](docs/testing.md).
+Ветки: [docs/git-flow.md](docs/git-flow.md).
+План реализации: [docs/implementation-plan.md](docs/implementation-plan.md).
 
-Ветки и порядок интеграции изменений: [docs/git-flow.md](docs/git-flow.md).
+## Возможности
 
-## Запуск прототипа лабораторной №6
+- регистрация и вход (JWT), роли USER/ADMIN, блокировка пользователей;
+- каталог публикаций: CRUD, серверный поиск, фильтры, пагинация, загрузка файла;
+- личный профиль сотрудника;
+- админ-панель: CRUD пользователей, роли и блокировка;
+- личная аналитика и аналитика подразделений (Chart.js, Excel, печать/PDF).
 
-Из корня проекта в PowerShell:
+## Технологии
+
+- **Frontend:** React, Vite, Axios, Chart.js;
+- **Backend:** Java 17, Spring Boot, Spring Security, Spring Data JPA;
+- **База данных:** PostgreSQL.
+
+## Быстрый запуск
 
 ```powershell
+# сервер (из server/)
+mvn.cmd spring-boot:run
+
+# клиент (из корня)
 npm.cmd --prefix client install
 npm.cmd run dev
 ```
 
-Откройте адрес, показанный Vite (обычно http://localhost:5173).
-В PowerShell используйте `npm.cmd`, если выполнение `npm.ps1` запрещено политикой системы.
-В терминале cmd можно использовать `npm run dev`.
+Клиент: http://localhost:5173. API: http://localhost:8080.
 
-На главной странице доступны добавление, редактирование, удаление с подтверждением,
-валидация обязательных полей и фильтры по году, автору и типу.
-Данные сохраняются в localStorage текущего браузера; сервер и PostgreSQL для прототипа не требуются.
-Профиль и администрирование остаются заготовками полного приложения.
-
-Проверка: `npm.cmd run build` и `npm.cmd test` из корня проекта.
-
-Веб-приложение для учёта и управления публикациями сотрудников.
-
-## Возможности
-
-- просмотр и добавление публикаций;
-- хранение данных о пользователях и публикациях;
-- регистрация и авторизация пользователей с помощью JWT;
-- разделы каталога, профиля и администрирования.
-
-## Технологии
-
-- **Frontend:** React, Vite, Axios;
-- **Backend:** Java 17, Spring Boot, Spring Security, Spring Data JPA;
-- **База данных:** PostgreSQL.
-
-Проект разделён на две части: `client` содержит клиентское приложение, а `server` — REST API и серверную бизнес-логику. Инструкции по запуску находятся в README соответствующих каталогов.
+Проверки: `npm.cmd --prefix client test`, `npm.cmd --prefix client run build`, `mvn.cmd -f server/pom.xml test`.

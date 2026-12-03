@@ -60,7 +60,7 @@ public class AuthController {
     public Session login(@Valid @RequestBody Credentials credentials) {
         validatePasswordBytes(credentials.password());
         User user = users.findByUsername(credentials.username()).orElse(null);
-        if (user == null || !passwords.matches(credentials.password(), user.getPassword())) {
+        if (user == null || !user.isEnabled() || !passwords.matches(credentials.password(), user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         return session(user);

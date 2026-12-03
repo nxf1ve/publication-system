@@ -19,6 +19,7 @@
     "@vitejs/plugin-react": "latest",
     "axios": "latest",
     "chart.js": "latest",
+    "exceljs": "^4.4.0",
     "react": "latest",
     "react-chartjs-2": "latest",
     "react-dom": "latest",

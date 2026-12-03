@@ -4,13 +4,22 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/publication_system}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
   jpa:
-    hibernate.ddl-auto: update
+    hibernate.ddl-auto: validate
     open-in-view: false
     properties.hibernate.format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
 server.port: ${SERVER_PORT:8080}
 security.jwt.secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
 security.jwt.expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 management.endpoints.web.exposure.include: health,info
 app.admin.username: ${ADMIN_USERNAME:}
 app.admin.password: ${ADMIN_PASSWORD:}
+app.upload-dir: ${UPLOAD_DIR:uploads}

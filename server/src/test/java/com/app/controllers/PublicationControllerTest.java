@@ -8,8 +8,8 @@ import com.app.security.JwtAuthenticationFilter;
 import com.app.security.JwtService;
 import com.app.security.SecurityConfig;
 import com.app.services.PublicationCatalogService;
+import com.app.services.PublicationFileService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.time.Year;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +23,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,6 +50,7 @@ class PublicationControllerTest {
     @Autowired private ObjectMapper json;
     @MockitoBean private PublicationRepository publications;
     @MockitoBean private UserRepository users;
+    @MockitoBean private PublicationFileService files;
     private Publication existing;
 
     @BeforeEach
@@ -60,6 +64,8 @@ class PublicationControllerTest {
         existing.setAuthor(owner);
         existing.setTitle("Existing title");
         when(publications.findById(10L)).thenReturn(Optional.of(existing));
+        when(publications.findAll(any(Specification.class), any(Pageable.class)))
+                .thenAnswer(call -> new PageImpl<>(List.of(existing), call.getArgument(1), 1));
         when(publications.save(any(Publication.class))).thenAnswer(call -> {
             Publication saved = call.getArgument(0);
             if (saved.getId() == null) saved.setId(11L);
@@ -84,10 +90,10 @@ class PublicationControllerTest {
 
     @Test
     void readsListAndSinglePublicationWithoutExposingAccountSecrets() throws Exception {
-        when(publications.findAll()).thenReturn(List.of(existing));
         mvc.perform(get("/api/publications").header("Authorization", token("other")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].ownerId").value(1))
-                .andExpect(jsonPath("$[0].author").doesNotExist());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].ownerId").value(1))
+                .andExpect(jsonPath("$.content[0].author").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").value(1));
         mvc.perform(get("/api/publications/10").header("Authorization", token("owner")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Existing title"));
     }
@@ -149,8 +155,8 @@ class PublicationControllerTest {
 
     static Stream<Arguments> invalidFields() {
         return Stream.of(Arguments.of("title", ""), Arguments.of("title", "ab"), Arguments.of("title", " a "), Arguments.of("title", "a".repeat(201)),
-                Arguments.of("authors", " "), Arguments.of("authors", "a".repeat(2001)), Arguments.of("year", 1899),
-                Arguments.of("year", Year.now().getValue() + 2), Arguments.of("year", null), Arguments.of("type", "Other"),
+                Arguments.of("authors", " "), Arguments.of("authors", "a".repeat(2001)), Arguments.of("year", 1989),
+                Arguments.of("year", 2036), Arguments.of("year", null), Arguments.of("type", "Other"),
                 Arguments.of("department", "Other"), Arguments.of("owner", " "), Arguments.of("owner", "a".repeat(201)));
     }
 

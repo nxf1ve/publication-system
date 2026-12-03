@@ -12,6 +12,7 @@ test('registers, persists CRUD in PostgreSQL and restores it after a new login',
   await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.getByRole('link', { name: 'Каталог', exact: true }).click();
+  await page.getByRole('button', { name: 'Создать публикацию' }).click();
   await page.locator('form').getByLabel('Название').fill(title);
   await page.locator('form').getByLabel('Авторы').fill('Тестов Т. Т.');
   await page.getByRole('button', { name: 'Добавить публикацию' }).click();
