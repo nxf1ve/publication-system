@@ -33,7 +33,7 @@ public class AuthController {
     }
 
     public record Credentials(
-            @NotBlank @Pattern(regexp = "[a-zA-Z0-9_.-]{3,50}") String username,
+            @NotBlank @Pattern(regexp = "[a-zA-Z0-9_.@+-]{3,50}") String username,
             @NotBlank @Size(min = 8, max = 72) String password) { }
     public record Account(Long id, String username, String role) { }
     public record Session(String accessToken, Account user) { }
@@ -60,7 +60,7 @@ public class AuthController {
     public Session login(@Valid @RequestBody Credentials credentials) {
         validatePasswordBytes(credentials.password());
         User user = users.findByUsername(credentials.username()).orElse(null);
-        if (user == null || !passwords.matches(credentials.password(), user.getPassword())) {
+        if (user == null || !user.isEnabled() || !passwords.matches(credentials.password(), user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         return session(user);

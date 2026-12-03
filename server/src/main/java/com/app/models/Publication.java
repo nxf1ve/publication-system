@@ -23,6 +23,8 @@ public class Publication {
     private String owner;
     private String status = "На проверке";
     @Column(columnDefinition = "text") private String content;
+    private String fileName;
+    private String storedFileName;
     @ManyToOne(fetch = FetchType.LAZY, optional = false) private User author;
     @Column(nullable = false, updatable = false) private Instant createdAt = Instant.now();
     private Instant updatedAt;

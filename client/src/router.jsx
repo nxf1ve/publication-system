@@ -4,6 +4,8 @@ import Catalog from './views/catalog/Catalog';
 import Profile from './views/profile/Profile';
 import Admin from './views/admin/Admin';
 import Auth from './views/auth/Auth';
+import PersonalAnalytics from './views/analytics/PersonalAnalytics';
+import DepartmentAnalytics from './views/analytics/DepartmentAnalytics';
 import http from './api/http';
 
 export default function Router() {
@@ -32,15 +34,20 @@ export default function Router() {
   return <BrowserRouter>
     <nav>
       <Link to="/">Каталог</Link>
-      {user && <Link to="/profile">Профиль</Link>}
+      {user && <Link to="/analytics">Моя аналитика</Link>}
+      {user?.role === 'ADMIN' && <Link to="/analytics/departments">Аналитика подразделений</Link>}
       {user?.role === 'ADMIN' && <Link to="/admin">Администрирование</Link>}
-      {user ? <><span>{user.username}</span><button type="button" onClick={logout}>Выйти</button></> : <Link to="/login">Войти</Link>}
+      <div className="nav-account">
+        {user ? <><Link className="nav-username" to="/profile">{user.username}</Link><button type="button" onClick={logout}>Выйти</button></> : <Link to="/login">Войти</Link>}
+      </div>
     </nav>
     {error && <p role="alert">{error}</p>}
     {loading ? <main><p role="status">Проверка сессии…</p></main> : <Routes>
       <Route path="/" element={user ? <Catalog user={user} /> : <Navigate to="/login" replace />} />
       <Route path="/login" element={user ? <Navigate to="/profile" replace /> : <Auth onAuthenticated={setUser} />} />
       <Route path="/profile" element={user ? <Profile user={user} /> : <Navigate to="/login" replace />} />
+      <Route path="/analytics" element={user ? <PersonalAnalytics /> : <Navigate to="/login" replace />} />
+      <Route path="/analytics/departments" element={!user ? <Navigate to="/login" replace /> : user.role === 'ADMIN' ? <DepartmentAnalytics /> : <main><h1>Доступ запрещён</h1></main>} />
       <Route path="/admin" element={!user ? <Navigate to="/login" replace /> : user.role === 'ADMIN' ? <Admin /> : <main><h1>Доступ запрещён</h1></main>} />
     </Routes>}
   </BrowserRouter>;

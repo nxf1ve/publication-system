@@ -10,16 +10,20 @@
 | --- | --- | --- |
 | `feature/auth-postgres` | JWT-регистрация и вход, восстановление сессии, каталог через PostgreSQL, права владельца/ADMIN, инструкции запуска | `develop` |
 | `feature/tests` | Тесты клиентских модулей и серверного сервиса, 8 браузерных сценариев, Playwright CI, документация и отчеты | `develop` |
+| `feature/test-coverage` | Расширенные тесты обновлённого каталога/JWT, PostgreSQL-интеграция, live Playwright и отчёт ЛР7; основана на `feature/auth-postgres` | `develop` после интеграции `feature/auth-postgres` |
+| `feature/lab8-release` | Профиль, админ-панель, аналитика, загрузка файлов публикаций/аватаров, Flyway-миграции, обновление каталога и документации ЛР8 | `develop` |
 
 `feature/tests` включает `feature/auth-postgres`: ее браузерные проверки требуют
 нового каталога и авторизации. Обе ветки синхронизированы с `develop`.
 В функциональную ветку также входит ранее опубликованный в `feature/tests`
 прототип клиента и настройка метрик сборки, необходимые для текущего приложения.
 
-Порядок слияния: сначала `feature/auth-postgres` → `develop`, затем
-`feature/tests` → `develop`. Используйте merge commit с сохранением истории,
-чтобы второй PR распознал уже интегрированную функциональность. Перед слиянием
-проверьте результаты GitHub Actions. Feature-ветки в `main` напрямую не сливаются.
+`feature/lab8-release` основана на `feature/test-coverage` и содержит полный
+функционал лабораторной №8. Порядок слияния: сначала интегрировать
+`feature/auth-postgres` и `feature/test-coverage` в `develop` (если ещё не
+влиты), затем `feature/lab8-release` → `develop`. Используйте merge commit с
+сохранением истории. Перед слиянием проверьте результаты GitHub Actions.
+Feature-ветки в `main` напрямую не сливаются.
 
 ## Проверки перед публикацией
 
@@ -36,6 +40,11 @@ mvn.cmd -B -f server/pom.xml verify
 Playwright использует подготовленные в тестах ответы API; эти результаты
 не являются проверкой работающего PostgreSQL. Для такой проверки предусмотрен
 `scripts/check_postgres.py` при запущенном API.
+
+На следующем этапе в `feature/test-coverage` проверки расширены до 32 клиентских,
+18 браузерных с API-фикстурами, 32 серверных (включая настоящую PostgreSQL) и одного
+полного браузерного сценария с API и БД. Добавлен workflow `PostgreSQL integration`.
+Актуальный порядок и команды проверок — в [testing.md](testing.md).
 
 Коммиты используют Conventional Commits: `feat`, `test`, `ci`, `docs`, `chore`.
 Собранные файлы, результаты тестов, `node_modules`, `.env` и временные файлы
